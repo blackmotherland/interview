@@ -1,0 +1,120 @@
+replicaCount: 2
+
+image:
+  repository: your-dockerhub-username/backend-app  # REQUIRED: Replace with YOUR Docker Hub username before deploying
+  # Image tag strategy:
+  # - Default: "latest" (convenient for local development/testing)
+  # - Production: Override with Git SHA tag (e.g., "abc1234") for immutable deployments
+  #   CI/CD pipeline tags images with both "latest" and Git SHA (${{ github.sha }})
+  #   Example: helm install backend-app . --set image.tag=abc1234
+  #   This lets you reproduce deployments and roll back easily
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 8080
+  targetPort: 8080
+
+resources:
+  requests:
+    memory: "400Mi"
+    cpu: "50m"
+  limits:
+    memory: "800Mi"
+    cpu: "200m"
+
+healthCheck:
+  startup:
+    path: /actuator/health
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 12
+  liveness:
+    path: /actuator/health
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /actuator/health
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+terminationGracePeriodSeconds: 30
+
+# ServiceAccount configuration
+serviceAccount:
+  # Create a service account
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # Service account name (leave empty to auto-generate)
+  name: ""
+
+# ConfigMap configuration
+configMap:
+  enabled: false  # Set to true to mount ConfigMap for environment-specific overrides
+
+# Pod anti-affinity for high availability
+# Spreads pods across different nodes for better HA
+# Set to false to disable
+affinity:
+  enabled: true
+
+# Horizontal Pod Autoscaler (HPA) configuration
+# Requires metrics-server to be installed in the cluster
+# Local K3s: Install with `kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml`
+# Note: For K3s, you may need to add --kubelet-insecure-tls flag to metrics-server deployment
+autoscaling:
+  enabled: false  # Set to true to enable autoscaling (requires metrics-server)
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+  # Optional: Configure scaling behavior (uncomment to customize)
+  # behavior:
+  #   scaleDown:
+  #     stabilizationWindowSeconds: 300
+  #     policies:
+  #     - type: Percent
+  #       value: 50
+  #       periodSeconds: 15
+  #   scaleUp:
+  #     stabilizationWindowSeconds: 0
+  #     policies:
+  #     - type: Percent
+  #       value: 100
+  #       periodSeconds: 15
+  #     - type: Pods
+  #       value: 2
+  #       periodSeconds: 15
+  #     selectPolicy: Max
+
+# Ingress configuration (with TLS support)
+# Disabled by default - local K3s uses LoadBalancer
+# Production: Enable this and switch service.type to ClusterIP to save costs
+ingress:
+  enabled: false  # Set to true to expose via Ingress (requires Ingress controller)
+  className: nginx  # Options: nginx, traefik, alb, gce, etc.
+  annotations: {}
+    # Example annotations for cert-manager with Let's Encrypt:
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # Example for rate limiting:
+    # nginx.ingress.kubernetes.io/limit-rps: "100"
+  hosts:
+    - host: backend-app.example.com  # Replace with your domain
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+    # Uncomment and configure for HTTPS:
+    # - secretName: backend-app-tls
+    #   hosts:
+    #     - backend-app.example.com
+

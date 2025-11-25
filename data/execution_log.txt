@@ -1,0 +1,24 @@
+2025-11-18 19:19:54,959 - INFO - Starting NASA NEO data extraction
+2025-11-18 19:19:54,959 - INFO - Target: 200 unique NEOs
+2025-11-18 19:19:54,959 - INFO - Fetching page 0... (0/200 NEOs collected)
+2025-11-18 19:19:57,096 - INFO - Fetching page 1... (20/200 NEOs collected)
+2025-11-18 19:19:58,020 - INFO - Fetching page 2... (40/200 NEOs collected)
+2025-11-18 19:19:59,000 - INFO - Fetching page 3... (60/200 NEOs collected)
+2025-11-18 19:19:59,887 - INFO - Fetching page 4... (80/200 NEOs collected)
+2025-11-18 19:20:00,672 - INFO - Fetching page 5... (100/200 NEOs collected)
+2025-11-18 19:20:01,451 - INFO - Fetching page 6... (120/200 NEOs collected)
+2025-11-18 19:20:02,220 - INFO - Fetching page 7... (140/200 NEOs collected)
+2025-11-18 19:20:02,992 - INFO - Fetching page 8... (160/200 NEOs collected)
+2025-11-18 19:20:03,765 - INFO - Fetching page 9... (180/200 NEOs collected)
+2025-11-18 19:20:04,527 - INFO - Reached limit of 200 unique NEOs
+2025-11-18 19:20:04,527 - INFO - Collected 200 NEOs
+2025-11-18 19:20:04,533 - INFO - Dataset shape: (200, 17)
+2025-11-18 19:20:04,534 - INFO - Columns: ['id', 'neo_reference_id', 'name', 'name_limited', 'designation', 'nasa_jpl_url', 'absolute_magnitude_h', 'is_potentially_hazardous_asteroid', 'minimum_estimated_diameter_meters', 'maximum_estimated_diameter_meters', 'first_observation_date', 'last_observation_date', 'observations_used', 'orbital_period', 'closest_approach_miss_distance_kilometers', 'closest_approach_date', 'closest_approach_relative_velocity_kps']
+2025-11-18 19:20:04,543 - INFO - Writing Parquet to ./raw with date partitioning...
+2025-11-18 19:20:04,671 - INFO - Parquet files written successfully
+2025-11-18 19:20:04,671 - INFO - Aggregation 1: 3098 approaches under 0.2 AU
+2025-11-18 19:20:04,671 - INFO - Aggregation 2: 301 unique years
+2025-11-18 19:20:04,671 - INFO - Aggregations saved to ./aggregations
+2025-11-18 19:20:04,671 - INFO - Extraction complete!
+2025-11-18 19:20:04,671 - INFO - - Main dataset: 200 NEOs saved to Parquet
+2025-11-18 19:20:04,671 - INFO - - Aggregations: Processed approach data efficiently

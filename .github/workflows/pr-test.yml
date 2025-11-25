@@ -1,0 +1,59 @@
+name: PR Test - Build and Validate
+
+on:
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: '3.12.0'
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          tags: backend-app:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      
+      - name: Run Helm lint
+        run: |
+          helm lint ./sre/helm-chart/backend-app
+      
+      - name: Start container for testing
+        run: |
+          docker run -d --name backend-test -p 8080:8080 backend-app:test
+          sleep 10
+      
+      - name: Test health endpoint
+        run: |
+          curl -f http://localhost:8080/actuator/health || exit 1
+      
+      - name: Test API endpoint
+        run: |
+          curl -f http://localhost:8080/api/welcome || exit 1
+      
+      - name: Test Prometheus metrics endpoint
+        run: |
+          curl -f http://localhost:8080/actuator/prometheus | grep -q "jvm_memory_used_bytes" || exit 1
+      
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop backend-test || true
+          docker rm backend-test || true
+
